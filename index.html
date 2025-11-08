@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claro Colombia — Tu mundo conectado</title>
+        <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+
+    <!-- Fuente moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Configuración ligera de Tailwind (colores de marca)
+      /* eslint-disable */
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              marca: {
+                rojo: '#E60000', // Rojo principal de Claro
+                rojoOscuro: '#B80000',
+                negro: '#121212',
+                humo: '#F5F7FA',
+                gris: '#6B7280'
+              }
+            },
+            boxShadow: {
+              suave: '0 8px 30px rgba(0,0,0,0.08)'
+            }
+          }
+        }
+      }
+      /* eslint-enable */
+    </script>
+    <style>
+      :root { color-scheme: light dark; }
+      html { scroll-behavior: smooth; }
+      body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; }
+    </style>
+    <!-- Variables de estilo para n8n Chat (suaves y en línea con la marca) -->
+    <style>
+      :root {
+        /* Colores principales (suaves, coherentes con la landing) */
+        --chat--color--primary: #E60000;            /* rojo Claro */
+        --chat--color--primary-shade-50: #cc0000;   /* rojo más oscuro para hover */
+        --chat--color--primary--shade-100: #b80000; /* rojo activo */
+        --chat--color--secondary: #121212;          /* negro marca para burbujas user */
+        --chat--color-secondary-shade-50: #1f1f1f;
+        --chat--color-white: #ffffff;
+        --chat--color-light: #F5F7FA;               /* fondo claro del chat */
+        --chat--color-light-shade-50: #ECEFF4;
+        --chat--color-light-shade-100: #D8DEE9;
+        --chat--color-medium: #E5E7EB;              /* bordes suaves */
+        --chat--color-dark: #121212;                /* encabezado Chat */
+        --chat--color-disabled: #9CA3AF;
+        --chat--color-typing: #6B7280;
+
+        /* Espaciado y radios discretos, consistentes con la UI */
+        --chat--spacing: 0.875rem;
+        --chat--border-radius: 0.75rem;
+        --chat--transition-duration: 0.2s;
+
+        /* Dimensiones en escritorio; el widget ya es responsive */
+        --chat--window--width: 360px;
+        --chat--window--height: 520px;
+
+        /* Encabezado del chat */
+        --chat--header--padding: calc(var(--chat--spacing) * 0.9) var(--chat--spacing);
+        --chat--header--background: var(--chat--color-dark);
+        --chat--header--color: var(--chat--color-light);
+
+        /* Mensajes */
+        --chat--message--font-size: 0.95rem;
+        --chat--message--padding: 0.75rem 0.9rem;
+        --chat--message--border-radius: 0.75rem;
+        --chat--message-line-height: 1.6;
+        --chat--message--bot--background: var(--chat--color-white);
+        --chat--message--bot--color: #1f2937;         /* gris 800 */
+        --chat--message--bot--border: 1px solid var(--chat--color-medium);
+        --chat--message--user--background: var(--chat--color--secondary);
+        --chat--message--user--color: var(--chat--color-white);
+        --chat--message--user--border: none;
+        --chat--message--pre--background: rgba(0, 0, 0, 0.04);
+
+        /* Botón flotante */
+        --chat--toggle--background: var(--chat--color--primary);
+        --chat--toggle--hover--background: var(--chat--color--primary-shade-50);
+        --chat--toggle--active--background: var(--chat--color--primary--shade-100);
+        --chat--toggle--color: var(--chat--color-white);
+        --chat--toggle--size: 60px; /* un poco más pequeño que el WhatsApp */
+      }
+
+      /* Ajuste opcional: sombra sutil para la ventana */
+      #n8n-chat .chat-window { box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+    </style>
+  </head>
+  <body class="bg-white text-marca-negro selection:bg-marca-rojo/10 selection:text-marca-rojo">
+    <!-- NAVBAR -->
+    <header id="top" class="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/90 border-b border-black/5">
+      <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+        <a href="#top" class="flex items-center gap-2 group" aria-label="Inicio Claro Colombia">
+          <span class="inline-grid place-items-center w-9 h-9 rounded-full bg-marca-rojo text-white font-black tracking-tight shadow">
+            C
+          </span>
+          <span class="text-xl font-extrabold tracking-tight">Claro <span class="text-marca-rojo">Colombia</span></span>
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+          <a href="#planes" class="hover:text-marca-rojo">Planes</a>
+          <a href="#hogar" class="hover:text-marca-rojo">Internet Hogar</a>
+          <a href="#tv" class="hover:text-marca-rojo">TV + Streaming</a>
+          <a href="#beneficios" class="hover:text-marca-rojo">Beneficios</a>
+          <a href="#cobertura" class="hover:text-marca-rojo">Cobertura</a>
+          <a href="#contacto" class="ml-2 inline-flex items-center gap-2 rounded-xl bg-marca-rojo text-white px-4 py-2 shadow hover:bg-marca-rojo/90 focus:ring-2 focus:ring-offset-2 focus:ring-marca-rojo">Contrata ahora</a>
+        </div>
+        <button id="btnMenu" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/5" aria-label="Abrir menú" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </nav>
+      <!-- Menú móvil -->
+      <div id="menuMobile" class="md:hidden hidden border-t border-black/5 bg-white">
+        <div class="max-w-7xl mx-auto px-4 py-4 grid gap-3 text-base">
+          <a href="#planes" class="py-2">Planes</a>
+          <a href="#hogar" class="py-2">Internet Hogar</a>
+          <a href="#tv" class="py-2">TV + Streaming</a>
+          <a href="#beneficios" class="py-2">Beneficios</a>
+          <a href="#cobertura" class="py-2">Cobertura</a>
+          <a href="#contacto" class="py-2 inline-flex items-center gap-2 rounded-xl bg-marca-rojo text-white px-4 py-2 shadow">Contrata ahora</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(1000px_500px_at_80%_-10%,rgba(230,0,0,0.25),transparent)]"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 grid lg:grid-cols-2 items-center gap-12">
+        <div>
+          <p class="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-marca-rojo bg-marca-rojo/10 px-3 py-1 rounded-full">Nuevo · 5G listo</p>
+          <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Tu mundo <span class="text-marca-rojo">conectado</span> con la red #1 en cobertura.
+          </h1>
+          <p class="mt-4 text-lg text-marca-gris max-w-prose">
+            Planes móviles, Internet para el hogar y TV con los mejores beneficios. Todo en un solo lugar, con soporte 24/7.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#planes" class="inline-flex items-center gap-2 rounded-xl bg-marca-rojo text-white px-5 py-3 shadow-suave hover:bg-marca-rojo/90">
+              Ver planes
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M13.5 4.5 21 12l-7.5 7.5m7.5-7.5H3"/></svg>
+            </a>
+            <button data-open-modal="#videoModal" class="inline-flex items-center gap-2 rounded-xl bg-black/5 px-5 py-3 hover:bg-black/10">
+              Ver demo
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M4.5 5.5v13l14-6.5-14-6.5z"/></svg>
+            </button>
+          </div>
+          <div class="mt-8 flex items-center gap-6 text-sm text-marca-gris">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span> Envío y activación rápida</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Soporte 24/7</div>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="aspect-[4/3] rounded-3xl bg-gradient-to-br from-marca-rojo to-marca-rojo/70 shadow-suave p-1">
+            <div class="w-full h-full rounded-[22px] bg-white grid place-items-center">
+              <!-- Mockup -->
+              <div class="grid md:grid-cols-2 gap-6 p-6 w-full">
+                <div class="rounded-2xl bg-humo p-4">
+                  <p class="text-sm font-semibold">Consumo del mes</p>
+                  <p class="text-3xl font-extrabold mt-2">42 GB</p>
+                  <div class="mt-4 w-full h-2 bg-black/10 rounded-full overflow-hidden">
+                    <div class="h-full w-[70%] bg-marca-rojo"></div>
+                  </div>
+                  <p class="mt-2 text-xs text-marca-gris">Te quedan 18 GB</p>
+                </div>
+                <div class="rounded-2xl bg-humo p-4">
+                  <p class="text-sm font-semibold">Velocidad hogar</p>
+                  <p class="text-3xl font-extrabold mt-2">500 Mbps</p>
+                  <p class="mt-2 text-xs text-marca-gris">Fibra óptica</p>
+                </div>
+                <div class="rounded-2xl bg-humo p-4">
+                  <p class="text-sm font-semibold">TV + Streaming</p>
+                  <p class="text-3xl font-extrabold mt-2">+120 canales</p>
+                  <p class="mt-2 text-xs text-marca-gris">Incluye apps</p>
+                </div>
+                <div class="rounded-2xl bg-humo p-4">
+                  <p class="text-sm font-semibold">Claro club</p>
+                  <p class="text-3xl font-extrabold mt-2">Beneficios</p>
+                  <p class="mt-2 text-xs text-marca-gris">Descuentos y premios</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANES -->
+    <section id="planes" class="py-20 bg-humo">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Elige tu plan móvil</h2>
+            <p class="text-marca-gris mt-3">Cámbiate cuando quieras. Sin letra chiquita.</p>
+          </div>
+          <div class="inline-flex items-center gap-3 bg-white border border-black/5 px-2 py-2 rounded-xl shadow-suave">
+            <span class="text-sm font-medium px-3">Prepago</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="switchPlanes" type="checkbox" class="sr-only peer" aria-label="Cambiar entre Prepago y Pospago">
+              <div class="w-14 h-8 bg-black/10 peer-checked:bg-marca-rojo rounded-full after:content-[''] after:absolute after:top-1 after:left-1 peer-checked:after:left-7 after:bg-white after:h-6 after:w-6 after:rounded-full after:transition-all"></div>
+            </label>
+            <span class="text-sm font-semibold px-3">Pospago</span>
+          </div>
+        </div>
+
+        <div class="mt-10 grid md:grid-cols-3 gap-6">
+          <!-- Card plan -->
+          <article class="group rounded-3xl bg-white p-6 shadow-suave border border-black/5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold">Esencial</h3>
+              <span class="text-xs font-semibold px-2 py-1 rounded-full bg-black/5">Popular</span>
+            </div>
+            <p class="mt-2 text-marca-gris">Para comenzar sin complicaciones.</p>
+            <p class="mt-6"><span class="text-4xl font-extrabold">$39.900</span> <span class="text-marca-gris">/ mes</span></p>
+            <ul class="mt-6 space-y-3 text-sm">
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> 20 GB de datos</li>
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Minutos y SMS ilimitados</li>
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Apps favoritas sin consumo</li>
+            </ul>
+            <a href="#contacto" class="mt-8 inline-flex w-full justify-center items-center gap-2 rounded-xl bg-black/5 hover:bg-black/10 px-4 py-3 font-semibold">Lo quiero</a>
+          </article>
+
+          <article class="group rounded-3xl bg-white p-6 shadow-[0_12px_60px_rgba(230,0,0,0.25)] border border-marca-rojo/20 relative">
+            <span class="absolute -top-3 left-6 text-xs font-bold bg-marca-rojo text-white px-3 py-1 rounded-full shadow">Recomendado</span>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold">Ilimitado</h3>
+              <span class="text-xs font-semibold px-2 py-1 rounded-full bg-black/5">5G</span>
+            </div>
+            <p class="mt-2 text-marca-gris">La experiencia total, sin límites.</p>
+            <p class="mt-6"><span class="text-4xl font-extrabold">$69.900</span> <span class="text-marca-gris">/ mes</span></p>
+            <ul class="mt-6 space-y-3 text-sm">
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Datos ilimitados 5G</li>
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Roaming en 18 países</li>
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Streaming incluido</li>
+            </ul>
+            <a href="#contacto" class="mt-8 inline-flex w-full justify-center items-center gap-2 rounded-xl bg-marca-rojo text-white hover:bg-marca-rojo/90 px-4 py-3 font-semibold">Contratar</a>
+          </article>
+
+          <article class="group rounded-3xl bg-white p-6 shadow-suave border border-black/5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold">Familia</h3>
+              <span class="text-xs font-semibold px-2 py-1 rounded-full bg-black/5">2-5 líneas</span>
+            </div>
+            <p class="mt-2 text-marca-gris">Todos conectados y con ahorro.</p>
+            <p class="mt-6"><span class="text-4xl font-extrabold">$119.900</span> <span class="text-marca-gris">/ mes</span></p>
+            <ul class="mt-6 space-y-3 text-sm">
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> 50 GB por línea</li>
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Llamadas ilimitadas</li>
+              <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Multi-SIM y control parental</li>
+            </ul>
+            <a href="#contacto" class="mt-8 inline-flex w-full justify-center items-center gap-2 rounded-xl bg-black/5 hover:bg-black/10 px-4 py-3 font-semibold">Me interesa</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERNET HOGAR -->
+    <section id="hogar" class="py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Internet hogar a la velocidad de tu vida</h2>
+            <p class="mt-4 text-marca-gris">Fibra óptica con instalación rápida, Wi‑Fi en toda tu casa y soporte 24/7. Elige la velocidad que necesitas.</p>
+            <div class="mt-6 grid sm:grid-cols-3 gap-4">
+              <div class="rounded-2xl border border-black/5 p-5 text-center shadow-suave">
+                <p class="text-3xl font-extrabold">200</p>
+                <p class="text-sm text-marca-gris">Mbps</p>
+              </div>
+              <div class="rounded-2xl border border-black/5 p-5 text-center shadow-suave ring-2 ring-marca-rojo">
+                <p class="text-3xl font-extrabold">500</p>
+                <p class="text-sm text-marca-gris">Mbps</p>
+              </div>
+              <div class="rounded-2xl border border-black/5 p-5 text-center shadow-suave">
+                <p class="text-3xl font-extrabold">900</p>
+                <p class="text-sm text-marca-gris">Mbps</p>
+              </div>
+            </div>
+            <a href="#contacto" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-marca-rojo text-white px-5 py-3 shadow-suave hover:bg-marca-rojo/90">Quiero fibra en casa</a>
+          </div>
+          <div class="rounded-3xl bg-humo p-2 shadow-suave">
+            <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=1600&auto=format&fit=crop" alt="Familia usando Internet de alta velocidad" class="rounded-[20px] w-full h-[420px] object-cover" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TV + STREAMING -->
+    <section id="tv" class="py-20 bg-humo">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="order-2 lg:order-1">
+            <div class="rounded-3xl bg-white p-6 shadow-suave border border-black/5">
+              <h3 class="text-2xl font-extrabold">TV + Streaming</h3>
+              <p class="mt-2 text-marca-gris">+120 canales HD y tus apps favoritas en un solo control.</p>
+              <ul class="mt-6 space-y-3 text-sm">
+                <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Graba y pausa en vivo</li>
+                <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Recomendaciones personalizadas</li>
+                <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full bg-green-500 text-white grid place-items-center">✓</span> Control por voz</li>
+              </ul>
+              <a href="#contacto" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-black/5 hover:bg-black/10 px-5 py-3 font-semibold">Ver combos</a>
+            </div>
+          </div>
+          <div class="order-1 lg:order-2 rounded-3xl overflow-hidden shadow-suave">
+            <img src="https://images.unsplash.com/photo-1581905764498-f1b60bae941a?q=80&w=1600&auto=format&fit=crop" alt="Televisor con apps de streaming" class="w-full h-[420px] object-cover" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFICIOS -->
+    <section id="beneficios" class="py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Beneficios que te encantan</h2>
+          <p class="mt-3 text-marca-gris">Por ser de Claro, ganas más.</p>
+        </div>
+        <div class="mt-12 grid md:grid-cols-3 gap-6">
+          <div class="rounded-3xl border border-black/5 p-6 shadow-suave">
+            <div class="w-12 h-12 rounded-2xl bg-marca-rojo/10 text-marca-rojo grid place-items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            </div>
+            <h3 class="mt-4 font-bold text-lg">Claro club</h3>
+            <p class="mt-2 text-marca-gris">Descuentos y premios en marcas aliadas.</p>
+          </div>
+          <div class="rounded-3xl border border-black/5 p-6 shadow-suave">
+            <div class="w-12 h-12 rounded-2xl bg-marca-rojo/10 text-marca-rojo grid place-items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.5h-2v-2h2v2zm0-4h-2V7h2v5.5z"/></svg>
+            </div>
+            <h3 class="mt-4 font-bold text-lg">Soporte 24/7</h3>
+            <p class="mt-2 text-marca-gris">Atención experta cuando la necesites.</p>
+          </div>
+          <div class="rounded-3xl border border-black/5 p-6 shadow-suave">
+            <div class="w-12 h-12 rounded-2xl bg-marca-rojo/10 text-marca-rojo grid place-items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M12 4l6 8H6l6-8zm0 16l-6-8h12l-6 8z"/></svg>
+            </div>
+            <h3 class="mt-4 font-bold text-lg">Roaming</h3>
+            <p class="mt-2 text-marca-gris">Viaja y mantente conectado sin sorpresas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COBERTURA -->
+    <section id="cobertura" class="py-20 bg-humo">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Cobertura a nivel nacional</h2>
+            <p class="mt-4 text-marca-gris">Más de 1.100 municipios conectados. Revisa disponibilidad en tu dirección.</p>
+            <form id="formCobertura" class="mt-6 grid sm:grid-cols-[1fr_auto] gap-3">
+              <label class="sr-only" for="inputDireccion">Dirección</label>
+              <input id="inputDireccion" type="text" placeholder="Ej: Calle 10 # 12‑34, Cali" class="w-full rounded-xl border border-black/10 px-4 py-3 shadow-suave focus:outline-none focus:ring-2 focus:ring-marca-rojo" required>
+              <button class="rounded-xl bg-marca-rojo text-white px-5 py-3 shadow-suave hover:bg-marca-rojo/90">Ver disponibilidad</button>
+            </form>
+            <p id="msgCobertura" class="mt-3 text-sm"></p>
+          </div>
+          <div class="rounded-3xl overflow-hidden shadow-suave bg-white p-4">
+            <img src="https://images.unsplash.com/photo-1501446690852-daeea2af6a5a?q=80&w=1600&auto=format&fit=crop" alt="Mapa de Colombia" class="w-full h-[380px] object-cover rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-20">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-center">Preguntas frecuentes</h2>
+        <div class="mt-10 divide-y divide-black/10 rounded-2xl border border-black/10 bg-white shadow-suave">
+          <details class="group p-6" open>
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold">¿Puedo cambiar de plan cuando quiera?</h3>
+              <span class="transition group-open:rotate-180">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M12 15.5 6 9.5h12l-6 6z"/></svg>
+              </span>
+            </summary>
+            <p class="mt-3 text-marca-gris">Sí, puedes ajustar tu plan en cualquier momento desde tu cuenta.</p>
+          </details>
+          <details class="group p-6">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold">¿La instalación de fibra tiene costo?</h3>
+              <span class="transition group-open:rotate-180"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M12 15.5 6 9.5h12l-6 6z"/></svg></span>
+            </summary>
+            <p class="mt-3 text-marca-gris">Ofrecemos instalación promocional según tu ciudad y plan seleccionado.</p>
+          </details>
+          <details class="group p-6">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold">¿Qué incluye el plan ilimitado?</h3>
+              <span class="transition group-open:rotate-180"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M12 15.5 6 9.5h12l-6 6z"/></svg></span>
+            </summary>
+            <p class="mt-3 text-marca-gris">Datos 5G, minutos y SMS ilimitados, roaming en 18 países y apps de streaming.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto" class="py-20 bg-gradient-to-b from-white via-white to-humo">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">¿Listo para pasarte a Claro?</h2>
+            <p class="mt-4 text-marca-gris">Déjanos tus datos y te contactamos en minutos.</p>
+            <form id="formContacto" class="mt-6 grid gap-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="nombre" class="text-sm font-medium">Nombre</label>
+                  <input id="nombre" name="nombre" type="text" class="mt-1 w-full rounded-xl border border-black/10 px-4 py-3 shadow-suave focus:outline-none focus:ring-2 focus:ring-marca-rojo" placeholder="Tu nombre" required>
+                </div>
+                <div>
+                  <label for="telefono" class="text-sm font-medium">Teléfono</label>
+                  <input id="telefono" name="telefono" type="tel" class="mt-1 w-full rounded-xl border border-black/10 px-4 py-3 shadow-suave focus:outline-none focus:ring-2 focus:ring-marca-rojo" placeholder="300 123 4567" required>
+                </div>
+              </div>
+              <div>
+                <label for="email" class="text-sm font-medium">Correo</label>
+                <input id="email" name="email" type="email" class="mt-1 w-full rounded-xl border border-black/10 px-4 py-3 shadow-suave focus:outline-none focus:ring-2 focus:ring-marca-rojo" placeholder="tucorreo@correo.com" required>
+              </div>
+              <div>
+                <label for="mensaje" class="text-sm font-medium">Mensaje</label>
+                <textarea id="mensaje" name="mensaje" rows="4" class="mt-1 w-full rounded-xl border border-black/10 px-4 py-3 shadow-suave focus:outline-none focus:ring-2 focus:ring-marca-rojo" placeholder="Quiero conocer los planes..." required></textarea>
+              </div>
+              <div class="flex items-start gap-3">
+                <input id="acepto" type="checkbox" class="mt-1" required>
+                <label for="acepto" class="text-sm text-marca-gris">Acepto el tratamiento de datos personales.</label>
+              </div>
+              <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-marca-rojo text-white px-5 py-3 shadow-suave hover:bg-marca-rojo/90">Enviar solicitud</button>
+              <p id="msgContacto" class="text-sm"></p>
+            </form>
+          </div>
+          <div class="rounded-3xl overflow-hidden shadow-suave">
+            <img src="https://images.unsplash.com/photo-1546018151-a5f8a6f04c39?q=80&w=1600&auto=format&fit=crop" alt="Persona conectada con su teléfono móvil" class="w-full h-[480px] object-cover" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-black/5 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-4 gap-8 text-sm">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-grid place-items-center w-9 h-9 rounded-full bg-marca-rojo text-white font-black">C</span>
+            <span class="text-lg font-extrabold">Claro Colombia</span>
+          </div>
+          <p class="mt-3 text-marca-gris">Conectamos tu vida con planes a tu medida.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold">Productos</h4>
+          <ul class="mt-3 space-y-2 text-marca-gris">
+            <li><a href="#planes" class="hover:text-marca-rojo">Móviles</a></li>
+            <li><a href="#hogar" class="hover:text-marca-rojo">Internet hogar</a></li>
+            <li><a href="#tv" class="hover:text-marca-rojo">TV + Streaming</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold">Compañía</h4>
+          <ul class="mt-3 space-y-2 text-marca-gris">
+            <li><a href="#beneficios" class="hover:text-marca-rojo">Beneficios</a></li>
+            <li><a href="#cobertura" class="hover:text-marca-rojo">Cobertura</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold">Contacto</h4>
+          <ul class="mt-3 space-y-2 text-marca-gris">
+            <li>Linea nacional: 01 8000 000 000</li>
+            <li>Soporte 24/7</li>
+            <li><a href="#contacto" class="hover:text-marca-rojo">Formulario</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="py-6 text-center text-xs text-marca-gris border-t border-black/5">
+        © <span id="anio"></span> Sitio demo no oficial. Marcas y nombres pertenecen a sus respectivos dueños.
+      </div>
+    </footer>
+
+    <!-- BOTÓN FLOTANTE WHATSAPP -->
+    <a href="https://wa.me/573001234567" target="_blank" rel="noopener" class="fixed bottom-5 right-5 w-14 h-14 rounded-full bg-green-500 text-white grid place-items-center shadow-xl hover:scale-105 transition" aria-label="Chatear por WhatsApp">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7"><path d="M12 .5C5.648.5.5 5.648.5 12c0 2.025.537 3.923 1.475 5.562L.5 23.5l6.137-1.61A11.43 11.43 0 0012 23.5c6.352 0 11.5-5.148 11.5-11.5S18.352.5 12 .5zm0 20.8a9.27 9.27 0 01-4.716-1.287l-.337-.2-3.642.957.974-3.548-.22-.364A9.288 9.288 0 1121.288 12 9.3 9.3 0 0112 21.3zm5.34-6.962c-.292-.146-1.726-.852-1.994-.949-.268-.098-.463-.146-.657.146-.195.292-.755.949-.927 1.146-.171.195-.341.22-.633.073-.292-.146-1.234-.455-2.35-1.451-.868-.774-1.454-1.73-1.626-2.022-.171-.292-.018-.45.129-.596.132-.131.292-.341.439-.512.146-.171.195-.292.292-.487.098-.195.049-.366-.024-.512-.073-.146-.657-1.588-.9-2.173-.237-.57-.479-.493-.657-.503l-.561-.01c-.195 0-.512.073-.78.366-.268.292-1.024 1-1.024 2.438s1.049 2.83 1.195 3.026c.146.195 2.066 3.157 5.008 4.427.701.302 1.247.482 1.674.618.703.224 1.343.193 1.848.117.563-.084 1.726-.704 1.973-1.38.244-.68.244-1.262.171-1.38-.073-.117-.268-.195-.56-.341z"/></svg>
+    </a>
+
+    <!-- MODAL VIDEO -->
+    <div id="videoModal" class="hidden fixed inset-0 bg-black/70 z-[60] p-6">
+      <div class="max-w-3xl mx-auto bg-white rounded-2xl overflow-hidden shadow-suave">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-black/5">
+          <p class="font-semibold">Conoce la experiencia</p>
+          <button data-close-modal class="p-2 rounded-lg hover:bg-black/5" aria-label="Cerrar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M6.225 4.811 4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586z"/></svg>
+          </button>
+        </div>
+        <div class="aspect-video">
+          <iframe class="w-full h-full" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Video demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * Utilidades de UI
+       * ------------------------------------------------------------
+       * Contiene manejadores de interacción para menú móvil, modal,
+       * conmutador de planes y validaciones simples de formularios.
+       *
+       * Buenas prácticas: nombres claros en español, comentarios JSDoc,
+       * sin dependencias externas y accesibilidad básica.
+       */
+
+      /**
+       * Alterna la visibilidad del menú móvil de navegación.
+       * @param {HTMLButtonElement} boton - Botón hamburguesa que activa el menú.
+       * @param {HTMLElement} menu - Contenedor del menú móvil.
+       */
+      function alternarMenu(boton, menu) {
+        // Lee el estado actual de aria-expanded y lo invierte
+        const abierto = boton.getAttribute('aria-expanded') === 'true'; // true si está abierto
+        boton.setAttribute('aria-expanded', String(!abierto)); // actualiza atributo ARIA para accesibilidad
+        menu.classList.toggle('hidden'); // muestra/oculta el contenedor del menú
+      }
+
+      /**
+       * Abre un modal genérico por selector.
+       * @param {string} selector - CSS selector del modal a abrir.
+       */
+      function abrirModal(selector) {
+        const modal = document.querySelector(selector); // busca el modal en el DOM
+        if (!modal) return; // si no existe, salir silenciosamente
+        modal.classList.remove('hidden'); // hace visible el modal
+        document.body.style.overflow = 'hidden'; // bloquea scroll del body mientras el modal está abierto
+      }
+
+      /**
+       * Cierra el modal actual.
+       * @param {HTMLElement} modal - Elemento del modal a cerrar.
+       */
+      function cerrarModal(modal) {
+        modal.classList.add('hidden'); // oculta el modal
+        document.body.style.overflow = ''; // restablece el scroll del body
+      }
+
+      /**
+       * Simula validación de cobertura según la dirección ingresada.
+       * (Ejemplo simple para front demo; aquí se integraría al backend.)
+       * @param {string} direccion - Dirección escrita por el usuario.
+       * @returns {{ok: boolean, mensaje: string}} Resultado de la validación.
+       */
+      function validarCobertura(direccion) {
+        // Regla ficticia: si contiene un número, decimos que hay cobertura
+        const tieneNumero = /\d/.test(direccion); // verifica si hay dígitos en la cadena
+        // arma el mensaje de respuesta con base en la regla simple
+        return tieneNumero
+          ? { ok: true, mensaje: '¡Buenas noticias! Tenemos cobertura en tu zona 🎉' }
+          : { ok: false, mensaje: 'Aún no llegamos a esa dirección. Déjanos tus datos y te avisamos.' };
+      }
+
+      /**
+       * Valida de forma mínima el formulario de contacto y muestra un mensaje.
+       * (En producción, enviarías la data con fetch a tu API.)
+       * @param {HTMLFormElement} form - Formulario de contacto.
+       * @param {HTMLElement} salida - Contenedor de mensajes al usuario.
+       */
+      function manejarEnvioContacto(form, salida) {
+        // Previene el envío por defecto del formulario
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault(); // evita recargar la página
+
+          // Extrae valores de los campos requeridos
+          const datos = new FormData(form); // crea una instancia para leer campos
+          const nombre = String(datos.get('nombre') || '').trim(); // limpia y obtiene nombre
+          const telefono = String(datos.get('telefono') || '').trim(); // limpia y obtiene teléfono
+          const email = String(datos.get('email') || '').trim(); // limpia y obtiene correo
+          const mensaje = String(datos.get('mensaje') || '').trim(); // limpia y obtiene mensaje
+
+          // Validación súper básica en front
+          if (!nombre || !telefono || !email || !mensaje) {
+            salida.textContent = 'Por favor, completa todos los campos.'; // informa al usuario
+            salida.className = 'text-sm text-red-600'; // marca estilo de error
+            return; // corta ejecución si faltan campos
+          }
+
+          // Simula éxito de envío
+          salida.textContent = '¡Gracias! Te contactaremos muy pronto.'; // mensaje positivo
+          salida.className = 'text-sm text-green-600'; // marca estilo de éxito
+          form.reset(); // limpia el formulario para un nuevo intento
+        });
+      }
+
+      // --- Inicialización de comportamientos ---
+      (function init() {
+        // Año dinámico en el footer
+        document.getElementById('anio').textContent = new Date().getFullYear(); // coloca el año actual
+
+        // Menú móvil
+        const btnMenu = document.getElementById('btnMenu'); // referencia al botón hamburguesa
+        const menuMobile = document.getElementById('menuMobile'); // contenedor del menú móvil
+        btnMenu.addEventListener('click', () => alternarMenu(btnMenu, menuMobile)); // al hacer click alterna
+
+        // Modal de video (abrir/cerrar)
+        document.querySelectorAll('[data-open-modal]') // botones que abren el modal
+          .forEach((btn) => {
+            btn.addEventListener('click', () => abrirModal(btn.getAttribute('data-open-modal'))); // abre el modal indicado
+          });
+        document.querySelectorAll('[data-close-modal]') // botones para cerrar el modal
+          .forEach((btn) => {
+            btn.addEventListener('click', () => cerrarModal(btn.closest('#videoModal'))); // cierra el modal más cercano
+          });
+        document.getElementById('videoModal')
+          .addEventListener('click', (e) => {
+            if (e.target.id === 'videoModal') cerrarModal(e.currentTarget); // si se hace click fuera del contenido, cierra
+          });
+
+        // Conmutador de planes (solo aplica estilo/ejemplo)
+        const switchPlanes = document.getElementById('switchPlanes'); // input tipo checkbox
+        switchPlanes.addEventListener('change', () => {
+          // Esta demo solo muestra un toast minimalista indicando el cambio
+          const esPospago = switchPlanes.checked; // true si está en pospago
+          const aviso = document.createElement('div'); // crea un contenedor flotante
+          aviso.textContent = esPospago ? 'Mostrando planes Pospago' : 'Mostrando planes Prepago'; // mensaje según estado
+          aviso.className = 'fixed bottom-24 right-5 bg-black text-white text-sm px-4 py-2 rounded-xl shadow z-[70]'; // estilo del toast
+          document.body.appendChild(aviso); // inserta en el DOM
+          setTimeout(() => aviso.remove(), 1800); // lo elimina después de 1.8s
+        });
+
+        // Validación de cobertura
+        const formCobertura = document.getElementById('formCobertura'); // referencia al formulario
+        const msgCobertura = document.getElementById('msgCobertura'); // contenedor del mensaje
+        formCobertura.addEventListener('submit', (e) => {
+          e.preventDefault(); // evita el envío real
+          const direccion = document.getElementById('inputDireccion').value.trim(); // toma la dirección escrita
+          const resultado = validarCobertura(direccion); // ejecuta regla simple de demo
+          msgCobertura.textContent = resultado.mensaje; // imprime el mensaje para el usuario
+          msgCobertura.className = 'mt-3 text-sm ' + (resultado.ok ? 'text-green-600' : 'text-red-600'); // colorea según resultado
+        });
+
+        // Manejo de envío de contacto
+        const formContacto = document.getElementById('formContacto'); // formulario de contacto
+        const msgContacto = document.getElementById('msgContacto'); // contenedor del mensaje
+        manejarEnvioContacto(formContacto, msgContacto); // activa validación y mensaje
+      })();
+    </script>
+      
+    <script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+  /**
+   * Inicialización del chat n8n ajustado a la identidad visual de la landing
+   * - target: contenedor dedicado para mejor control de layout
+   * - mode: window (widget flotante con botón de apertura)
+   * - i18n: strings en español usando la clave 'en' (solo idioma soportado)
+   * - initialMessages: bienvenida breve y humana
+   */
+  createChat({
+    target: '#n8n-chat',
+    mode: 'window',
+    webhookUrl: 'https://pallid-lenna-unopposing.ngrok-free.dev/webhook/ce8b72ee-138b-4007-8846-0048e62a3221/chat',
+    webhookConfig: {
+      method: 'POST',
+      headers: {}
+    },
+    showWelcomeScreen: true,
+    loadPreviousSession: true,
+    defaultLanguage: 'en',
+    initialMessages: [
+      '¡Hola! 👋',
+      'Soy tu asistente Claro. ¿En qué puedo ayudarte hoy?'
+    ],
+    i18n: {
+      en: {
+        title: '¡Hola! 👋',
+        subtitle: 'Chatea con nosotros. Estamos para ayudarte 24/7.',
+        footer: '',
+        getStarted: 'Nueva conversación',
+        inputPlaceholder: 'Escribe tu pregunta…',
+      },
+    },
+    enableStreaming: false,
+    allowFileUploads: false,
+  });
+</script>
+    
+  <!-- Contenedor del chat n8n -->
+  <div id="n8n-chat"></div>
+</body>
+</html>
